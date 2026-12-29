@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 296" width="720" height="296" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="15" role="img" aria-label="LibYear van de directe dependencies">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="34" font-size="18" font-weight="600" fill="#191919">LibYear van de directe dependencies</text>
+<text x="24" y="58" font-size="13" fill="#666666">Jaren, 10 packages, na herstel vanaf de nulmeting. Baseline: niets bijgewerkt.</text>
+<line x1="110" x2="110" y1="92" y2="274" stroke="#c2c2c2"/>
+<text x="98" y="119" text-anchor="end" fill="#191919">baseline</text><path d="M110 103h516.0a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-516.0z" fill="#257de0"/><text x="640.0" y="119" fill="#191919" font-weight="600">68,51</text>
+<text x="98" y="163" text-anchor="end" fill="#191919">A</text><text x="120.0" y="163" fill="#191919" font-weight="600">0,00</text>
+<text x="98" y="207" text-anchor="end" fill="#191919">B</text><path d="M110 191h1.5a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-1.5z" fill="#257de0"/><text x="125.5" y="207" fill="#191919" font-weight="600">0,73</text>
+<text x="98" y="251" text-anchor="end" fill="#191919">B+</text><path d="M110 235h1.5a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-1.5z" fill="#257de0"/><text x="125.5" y="251" fill="#191919" font-weight="600">0,73</text>
+
+</svg>

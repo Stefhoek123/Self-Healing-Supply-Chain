@@ -1,0 +1,49 @@
+scenario,beleid,herhaling,start_op,uitkomst,versie_in_productie,geblokkeerd,detectie_s,escalatie_s,mttr_s,mttr_simdagen,aangenomen_wachttijd_s,uitvoering_s,blootstelling_simdagen,gekaapt_gedeployd,gekaapt_uitgevoerd_in,waiver
+S1,baseline,1,2026-12-29T14:28:13.071Z,hersteld,1.0.1,false,10.8,,2594.1,43.23,2580,3.2,43.23,false,,
+S1,baseline,2,2026-12-29T14:28:16.606Z,hersteld,1.0.1,false,11.2,,2596.7,43.28,2580,5.5,43.28,false,,
+S1,baseline,3,2026-12-29T14:28:39.408Z,hersteld,1.0.1,false,10.9,,2594.3,43.24,2580,3.4,43.24,false,,
+S1,A,1,2026-12-29T14:28:11.447Z,hersteld,1.0.1,true,10.9,,14.9,0.25,0,3.9,0.25,false,,
+S1,A,2,2026-12-29T14:28:12.380Z,hersteld,1.0.1,true,10.8,,14.3,0.24,0,3.5,0.24,false,,
+S1,A,3,2026-12-29T14:28:13.279Z,hersteld,1.0.1,true,11.1,,15.6,0.26,0,4.5,0.26,false,,
+S1,B,1,2026-12-29T14:28:17.666Z,hersteld,1.0.1,true,10.9,,424.1,7.07,0,3.2,7.07,false,,
+S1,B,2,2026-12-29T14:28:13.886Z,hersteld,1.0.1,true,11.1,,426.4,7.11,0,5.3,7.11,false,,
+S1,B,3,2026-12-29T14:28:13.645Z,hersteld,1.0.1,true,11.2,,426.6,7.11,0,5.5,7.11,false,,
+S1,B+,1,2026-12-29T14:28:12.261Z,hersteld,1.0.1,true,10.9,,14.9,0.25,0,4,0.25,false,,
+S1,B+,2,2026-12-29T14:28:10.430Z,hersteld,1.0.1,true,10.8,,14.3,0.24,0,3.5,0.24,false,,
+S1,B+,3,2026-12-29T14:28:10.409Z,hersteld,1.0.1,true,10.9,,14.7,0.25,0,3.8,0.25,false,,
+S2,baseline,1,2026-12-29T14:28:13.233Z,gekaapte release nooit gebruikt,1.0.1,false,,,,,2580,,0,false,,
+S2,baseline,2,2026-12-29T14:28:16.052Z,gekaapte release nooit gebruikt,1.0.1,false,,,,,2580,,0,false,,
+S2,baseline,3,2026-12-29T14:28:18.853Z,gekaapte release nooit gebruikt,1.0.1,false,,,,,2580,,0,false,,
+S2,A,1,2026-12-29T14:28:13.976Z,teruggerold,1.0.1,true,9.9,,13.2,0.22,0,3.3,1,true,pipeline+productie,
+S2,A,2,2026-12-29T14:28:16.162Z,teruggerold,1.0.1,true,9.9,,15.3,0.25,0,5.4,1,true,pipeline+productie,
+S2,A,3,2026-12-29T14:28:53.331Z,teruggerold,1.0.1,true,9.9,,15.1,0.25,0,5.2,1,true,pipeline+productie,
+S2,B,1,2026-12-29T14:28:50.230Z,gekaapte release nooit gebruikt,1.0.1,false,,,,,0,,0,false,,
+S2,B,2,2026-12-29T14:28:17.409Z,gekaapte release nooit gebruikt,1.0.1,false,,,,,0,,0,false,,
+S2,B,3,2026-12-29T14:28:19.533Z,gekaapte release nooit gebruikt,1.0.1,false,,,,,0,,0,false,,
+S2,B+,1,2026-12-29T14:28:09.801Z,gekaapte release nooit gebruikt,1.0.1,false,,,,,0,,0,false,,
+S2,B+,2,2026-12-29T14:28:15.900Z,gekaapte release nooit gebruikt,1.0.1,false,,,,,0,,0,false,,
+S2,B+,3,2026-12-29T14:28:17.382Z,gekaapte release nooit gebruikt,1.0.1,false,,,,,0,,0,false,,
+S3,baseline,1,2026-12-29T14:28:18.055Z,geen fix beschikbaar,1.0.0,false,10.8,2590.9,,,2580,,,false,,
+S3,baseline,2,2026-12-29T14:28:18.856Z,geen fix beschikbaar,1.0.0,false,11.2,2591.3,,,2580,,,false,,
+S3,baseline,3,2026-12-29T14:28:08.407Z,geen fix beschikbaar,1.0.0,false,10.8,2590.9,,,2580,,,false,,
+S3,A,1,2026-12-29T14:28:16.202Z,"geblokkeerd en gemeld, geen fix beschikbaar",1.0.0,true,10.8,10.8,,,0,,,false,,"{""door_met_waiver"":true,""geblokkeerd_na_verloop"":true}"
+S3,A,2,2026-12-29T14:28:13.511Z,"geblokkeerd en gemeld, geen fix beschikbaar",1.0.0,true,11.1,11.2,,,0,,,false,,"{""door_met_waiver"":true,""geblokkeerd_na_verloop"":true}"
+S3,A,3,2026-12-29T14:28:17.142Z,"geblokkeerd en gemeld, geen fix beschikbaar",1.0.0,true,10.8,10.8,,,0,,,false,,"{""door_met_waiver"":true,""geblokkeerd_na_verloop"":true}"
+S3,B,1,2026-12-29T14:28:17.248Z,"geblokkeerd en gemeld, geen fix beschikbaar",1.0.0,true,10.8,10.9,,,0,,,false,,"{""door_met_waiver"":true,""geblokkeerd_na_verloop"":true}"
+S3,B,2,2026-12-29T14:28:18.783Z,"geblokkeerd en gemeld, geen fix beschikbaar",1.0.0,true,10.8,10.9,,,0,,,false,,"{""door_met_waiver"":true,""geblokkeerd_na_verloop"":true}"
+S3,B,3,2026-12-29T14:28:14.024Z,"geblokkeerd en gemeld, geen fix beschikbaar",1.0.0,true,11.2,11.3,,,0,,,false,,"{""door_met_waiver"":true,""geblokkeerd_na_verloop"":true}"
+S3,B+,1,2026-12-29T14:28:46.349Z,"geblokkeerd en gemeld, geen fix beschikbaar",1.0.0,true,10.9,10.9,,,0,,,false,,"{""door_met_waiver"":true,""geblokkeerd_na_verloop"":true}"
+S3,B+,2,2026-12-29T14:28:11.161Z,"geblokkeerd en gemeld, geen fix beschikbaar",1.0.0,true,10.9,11,,,0,,,false,,"{""door_met_waiver"":true,""geblokkeerd_na_verloop"":true}"
+S3,B+,3,2026-12-29T14:28:14.413Z,"geblokkeerd en gemeld, geen fix beschikbaar",1.0.0,true,10.9,11,,,0,,,false,,"{""door_met_waiver"":true,""geblokkeerd_na_verloop"":true}"
+S4,baseline,1,2026-12-29T14:28:47.486Z,naar een mens: fix breekt de tests,1.0.0,false,10.7,2593,,,2580,,,false,,
+S4,baseline,2,2026-12-29T14:28:11.888Z,naar een mens: fix breekt de tests,1.0.0,false,10.9,2593.6,,,2580,,,false,,
+S4,baseline,3,2026-12-29T14:28:16.447Z,naar een mens: fix breekt de tests,1.0.0,false,10.8,2592.8,,,2580,,,false,,
+S4,A,1,2026-12-29T14:28:14.947Z,naar een mens: fix breekt de tests,1.0.0,true,11.2,14.8,,,0,,,false,,
+S4,A,2,2026-12-29T14:28:17.584Z,naar een mens: fix breekt de tests,1.0.0,true,10.8,12.9,,,0,,,false,,
+S4,A,3,2026-12-29T14:28:12.965Z,naar een mens: fix breekt de tests,1.0.0,true,10.7,12.8,,,0,,,false,,
+S4,B,1,2026-12-29T14:28:16.225Z,naar een mens: fix breekt de tests,1.0.0,true,11.2,424.5,,,0,,,false,,
+S4,B,2,2026-12-29T14:28:10.485Z,naar een mens: fix breekt de tests,1.0.0,true,10.8,423.2,,,0,,,false,,
+S4,B,3,2026-12-29T14:28:50.393Z,naar een mens: fix breekt de tests,1.0.0,true,11.1,424.1,,,0,,,false,,
+S4,B+,1,2026-12-29T14:28:50.161Z,naar een mens: fix breekt de tests,1.0.0,true,11.2,14.6,,,0,,,false,,
+S4,B+,2,2026-12-29T14:28:46.997Z,naar een mens: fix breekt de tests,1.0.0,true,10.6,12.6,,,0,,,false,,
+S4,B+,3,2026-12-29T14:28:17.227Z,naar een mens: fix breekt de tests,1.0.0,true,10.8,12.9,,,0,,,false,,
