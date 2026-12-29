@@ -24,3 +24,12 @@ Hoe kan een CI/CD-pipeline op basis van automatisch gegenereerde SBOM's kwetsbar
 1. Een beleid valt af als het de gekaapte release deployt, of bij de zero-day met fix langer dan 48 gesimuleerde uren kwetsbaar blijft.
 2. Van wat overblijft wint de laagste MTTR, daarna de laagste LibYear.
 3. Valt alles af, dan wint de kortste totale blootstelling, en benoem ik de beperking.
+
+## Marge voor H3 (aangepast op 29-12-2026, vóór dag 2)
+- Oud: looptijd hoogstens 10% hoger dan zonder beveiligingsstappen.
+- Nieuw: looptijd hoogstens 60 seconden langer dan zonder beveiligingsstappen.
+- Reden: de basispipeline heeft een mediaan van ongeveer 24 seconden. 10% is dan
+  2,4 seconden, terwijl de runs onderling al ongeveer 6 seconden verschillen.
+- De 60 seconden zijn een praktische keuze voor deze kleine app, geen norm uit de literatuur.
+- Vastgesteld na de nulmeting en vóór de eerste meting met beveiligingsstappen.
+- De extra looptijd wordt ook als percentage gerapporteerd.
