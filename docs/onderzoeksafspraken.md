@@ -2,10 +2,10 @@
 
 Leg dit vast **voordat** je het experiment draait. De commitdatum van dit bestand laat zien dat de beslisregel er eerder was dan de resultaten.
 
-Vastgelegd op: _vul je startdatum in_
+Vastgelegd op: 29-12-2026
 
-## Hoofdvraag
-Hoe kan een CI/CD-pipeline op basis van automatisch gegenereerde SBOM's kwetsbare dependencies (inclusief zero-days) vóór deployment detecteren, ernst-afhankelijk blokkeren of signaleren en zelfstandig herstellen, zodat MTTR en LibYear aantoonbaar dalen zonder dat de leveringssnelheid afneemt?
+## Design Challenge
+Ontwerp een CI/CD-pipeline die op basis van automatisch gegenereerde SBOM's kwetsbare dependencies (inclusief een gesimuleerde zero-day) vóór deployment detecteert, afhankelijk van de ernst blokkeert of signaleert, en zichzelf herstelt, zodat de Mean Time to Remediate en de Dependency Staleness (LibYear) aantoonbaar dalen zonder de leveringssnelheid van ontwikkelteams te belemmeren.
 
 ## Stelling
 "Een self-healing pipeline moet elke nieuwe versie van een dependency direct doorvoeren."
