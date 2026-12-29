@@ -1,5 +1,5 @@
 // Haalt de duur van geslaagde pipeline-runs op uit de GitHub API en schrijft metingen/pipelinetijd-<label>.csv.
-// Gebruik: node scripts/pipelinetijd.mjs <eigenaar/repo> [--label nulmeting] [--aantal 5]
+// Gebruik: node scripts/pipelinetijd.mjs <eigenaar/repo> [--label nulmeting] [--aantal 5] [--commit <volledige sha>]
 // Werkt zonder token voor publieke repo's. Zet anders GITHUB_TOKEN in je omgeving.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -7,11 +7,14 @@ import { parseArgs } from 'node:util';
 const { values: opt, positionals: [repo] } = parseArgs({ allowPositionals: true, options: {
   label: { type: 'string', default: 'meting' },
   aantal: { type: 'string', default: '5' },
+  commit: { type: 'string' }, // alleen runs van deze commit, zodat je geen oude pipelines meetelt
 } });
 if (!/^[\w.-]+\/[\w.-]+$/.test(repo ?? '')) throw new Error('geef je repo op als eigenaar/repo');
 if (!/^[\w.-]+$/.test(opt.label)) throw new Error('label: alleen letters, cijfers, punt, _ en -');
 const aantal = Number(opt.aantal);
 if (!(aantal >= 1 && aantal <= 100)) throw new Error('aantal moet tussen 1 en 100 liggen');
+
+if (opt.commit && !/^[0-9a-f]{40}$/.test(opt.commit)) throw new Error('commit: geef de volledige sha (git rev-parse HEAD)');
 
 const API = process.env.GITHUB_API_URL ?? 'https://api.github.com';
 const headers = { accept: 'application/vnd.github+json', 'user-agent': 'self-healing-demo' };
@@ -22,8 +25,9 @@ const haal = async (pad) => {
   return res.json();
 };
 
-const { workflow_runs: runs } = await haal(`workflows/pipeline.yml/runs?status=success&branch=main&per_page=${aantal}`);
+const { workflow_runs: runs } = await haal(`workflows/pipeline.yml/runs?status=success&branch=main&per_page=${aantal}${opt.commit ? `&head_sha=${opt.commit}` : ''}`);
 if (!runs.length) throw new Error('geen geslaagde runs op main gevonden');
+if (runs.length < aantal) console.warn(`Let op: maar ${runs.length} van de ${aantal} gevraagde runs gevonden.`);
 
 const sec = (van, tot) => (Date.parse(tot) - Date.parse(van)) / 1000;
 const rijen = [];

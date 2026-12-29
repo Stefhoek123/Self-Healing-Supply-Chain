@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  SYFT_CHECK_FOR_APP_UPDATE: 'false'
+  GRYPE_CHECK_FOR_APP_UPDATE: 'false'
+
 concurrency:
   group: pipeline-${{ github.ref }}
   cancel-in-progress: false
@@ -28,21 +32,71 @@ jobs:
         run: npm ci
       - name: Test
         run: npm test
-      # Dag 2: hier komen SBOM (Syft), scan (Grype) en het beleidsscript.
       - name: Build
         run: npm run build
+      - name: Scanners installeren
+        run: |
+          bash scripts/installeer-scanners.sh "$RUNNER_TEMP/scanners"
+          echo "$RUNNER_TEMP/scanners" >> "$GITHUB_PATH"
+      - name: SBOM genereren (Syft, CycloneDX)
+        run: |
+          mkdir -p rapport
+          syft scan dir:dist/app --source-name self-healing-demo --source-version "$GITHUB_SHA" -o cyclonedx-json=rapport/sbom.cdx.json
+      - name: Scannen op kwetsbaarheden (Grype)
+        run: grype sbom:rapport/sbom.cdx.json -o json --file rapport/grype.json
+      - name: Beleid toepassen
+        run: node scripts/beleid.mjs --sbom rapport/sbom.cdx.json --rapport rapport/grype.json --uitvoer rapport/beleid-rapport.json
+      # Ook bij een blokkade bewaren: dit is het bewijs voor het onderzoek.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: rapport
+          path: rapport/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app
           path: dist/app.tgz
           if-no-files-found: error
 
-  deploy:
+  # Aparte job: alleen hier zijn ondertekenrechten, en hier draait geen code van dependencies.
+  attesteren:
     needs: test-en-build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rapport
+          path: rapport
+      - name: Herkomst ondertekenen (SLSA provenance)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/app.tgz
+      - name: SBOM ondertekenen
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/app.tgz
+          sbom-path: rapport/sbom.cdx.json
+
+  deploy:
+    needs: attesteren
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: production
+    permissions:
+      contents: read
+      attestations: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,6 +108,15 @@ jobs:
         with:
           name: app
           path: dist
+      - name: Attestaties controleren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for type in https://slsa.dev/provenance/v1 https://cyclonedx.org/bom; do
+            gh attestation verify dist/app.tgz --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/pipeline.yml" \
+              --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --predicate-type "$type"
+          done
       # Gesimuleerde productie: het artefact wordt uitgepakt, gestart en gecontroleerd op de runner.
       - name: Uitpakken
         run: |

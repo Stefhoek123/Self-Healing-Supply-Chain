@@ -1,0 +1,11 @@
+{
+  "acties": {
+    "critical": "blokkeren",
+    "high": "blokkeren",
+    "medium": "signaleren",
+    "low": "loggen",
+    "negligible": "loggen",
+    "unknown": "signaleren"
+  },
+  "maxWaiverDagen": 30
+}
