@@ -3,18 +3,25 @@ import { isGeraakt, isStabiel, vergelijk } from './advisories.mjs';
 const DAG = 24 * 60 * 60 * 1000;
 
 // Kern van het zelfherstel: welke versie mag dit beleid nu installeren?
+// Is er geen veilige nieuwere versie, dan rolt het herstel terug naar de hoogste veilige oudere (bijv. na een kaping).
 //   versies: [{ versie, datum, ingetrokken }], beleid: { cooldownDagen, securityBypass }
-// Resultaat: { actie: 'updaten' | 'wachten' | 'geen-fix' | 'niets', reden, naar?, rijpOp? }
+// Resultaat: { actie: 'updaten' | 'wachten' | 'geen-fix' | 'niets', reden, naar?, rijpOp?, terugrollen? }
 export function kiesVersie({ naam, huidig, nieuwsteTag, versies, advisories, beleid, nu, dagMs = DAG }) {
   const kwetsbaar = (v) => advisories.some((a) => isGeraakt(a, naam, v));
   const moetWeg = kwetsbaar(huidig);
   const reden = moetWeg ? 'beveiliging' : 'veroudering';
 
-  const kandidaten = versies
-    .filter((v) => isStabiel(v.versie) && !v.ingetrokken && vergelijk(v.versie, huidig) > 0
-      && vergelijk(v.versie, nieuwsteTag) <= 0 && !kwetsbaar(v.versie))
+  const veilig = versies
+    .filter((v) => isStabiel(v.versie) && !v.ingetrokken && Date.parse(v.datum) <= nu && !kwetsbaar(v.versie))
     .sort((a, b) => vergelijk(a.versie, b.versie));
-  if (!kandidaten.length) return { actie: moetWeg ? 'geen-fix' : 'niets', reden };
+  const kandidaten = veilig.filter((v) => vergelijk(v.versie, huidig) > 0 && vergelijk(v.versie, nieuwsteTag) <= 0);
+  if (!kandidaten.length) {
+    if (!moetWeg) return { actie: 'niets', reden };
+    // Alleen versies die er al waren voor de huidige, zodat een kaper geen "oude" versie kan bijplaatsen.
+    const sinds = Date.parse(versies.find((v) => v.versie === huidig)?.datum);
+    const vorige = veilig.filter((v) => vergelijk(v.versie, huidig) < 0 && Date.parse(v.datum) < sinds).at(-1);
+    return vorige ? { actie: 'updaten', reden, naar: vorige.versie, terugrollen: true } : { actie: 'geen-fix', reden };
+  }
 
   const rijpOp = (v) => Date.parse(v.datum) + beleid.cooldownDagen * dagMs;
   const rijp = kandidaten.filter((v) => rijpOp(v) <= nu);

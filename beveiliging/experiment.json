@@ -1,0 +1,8 @@
+{
+  "baseline": {
+    "naam": "alleen signaleren, een mens herstelt",
+    "handmatigDagen": 43,
+    "bron": "Mediane hersteltijd van bekende misbruikte kwetsbaarheden, Verizon DBIR 2026"
+  },
+  "ontdektijdDagen": 1
+}

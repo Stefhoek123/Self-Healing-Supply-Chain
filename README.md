@@ -1,4 +1,4 @@
-# Self-Healing Supply Chain: demo (dag 1 tot en met 3)
+# Self-Healing Supply Chain: demo (dag 1 tot en met 4)
 
 Een kleine bestel-API met 10 bewust verouderde npm-dependencies, een basispipeline en de scripts voor de nulmeting.
 
@@ -90,6 +90,17 @@ node scripts/herstel.mjs --beleid B+ --proef
 - Automatisch elke dag: maak de repository-variabele `ZELFHERSTEL_BELEID` aan met waarde `A`, `B` of `B+`. Laat die leeg zolang je nog meet.
 - Alleen directe dependencies worden bijgewerkt. Een lek in een indirecte dependency zonder update van de directe blijft handwerk.
 
+## Experiment (dag 4)
+
+De opzet en aannames staan in `docs/experimentopzet.md`. Commit die voordat je draait.
+
+1. **Proef:** Actions → experiment → Run workflow → herhalingen `1` (16 runs, ongeveer 10 minuten).
+2. **Experiment:** hetzelfde met herhalingen `3` (48 runs, ongeveer 15 tot 20 minuten).
+3. Download onderaan de run het artefact `experiment-uitkomst` en pak het uit in `metingen/experiment/`.
+
+Daarin staan alle runs (`experiment.csv`), de tabellen met de beslisregel (`resultaten.md`), LibYear per beleid, drie grafieken en de gevoeligheidsanalyse.
+Mislukt een run, gebruik dan **Re-run failed jobs**. Een uitkomst met "Voorlopig" is niet compleet.
+
 ## Inhoud
 
 | Pad | Wat |
@@ -102,6 +113,8 @@ node scripts/herstel.mjs --beleid B+ --proef
 | `scripts/beleid.mjs`, `beveiliging/` | beleidsbesluit, beleid en waivers |
 | `scripts/herstel.mjs`, `scripts/lib/` | zelfherstel en de versiekeuze per beleid |
 | `scripts/simulatie.mjs`, `simulatie/` | zero-day-simulatie |
+| `scripts/verwerk.mjs`, `scripts/gevoeligheid.mjs` | beslisregel, grafieken en doorrekening |
+| `docs/experimentopzet.md` | scenario's en aannames van het experiment |
 | `docs/onderzoeksafspraken.md` | hoofdvraag, stelling, definities en beslisregel |
 
 `.npmrc` zet install-scripts van packages uit (`ignore-scripts`), een veelgebruikte route voor kwaadaardige packages.

@@ -61,3 +61,13 @@ test('advisories: OSV-bereik wordt goed gelezen en onvolledige bestanden worden 
   writeFileSync(join(map, 'b.json'), JSON.stringify({ ...osv, published: undefined }));
   assert.throws(() => leesOsvMap(map));
 });
+
+test('herstel: rolt na een kaping terug naar de vorige veilige versie, ook tijdens de cooldown', async () => {
+  const kaping = [{ id: 'X', package: 'p', ernst: 'critical', bereiken: [{ vanaf: '1.0.2', opgelost: null }] }];
+  for (const beleid of ['A', 'B', 'B+']) {
+    const r = await kies(beleid, { '1.0.0': 100, '1.0.1': 3, '1.0.2': 1 }, kaping, { huidig: '1.0.2' });
+    assert.deepEqual([r.naar, r.terugrollen], ['1.0.1', true]);
+  }
+  // Een lagere versie die pas na de huidige verscheen, is verdacht.
+  assert.equal((await kies('A', { '1.0.1': 0, '1.0.2': 1 }, kaping, { huidig: '1.0.2' })).actie, 'geen-fix');
+});

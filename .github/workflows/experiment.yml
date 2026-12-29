@@ -1,0 +1,83 @@
+name: experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      herhalingen:
+        description: Aantal herhalingen (1 = proef met 16 runs, 3 = experiment met 48 runs)
+        type: choice
+        options: ['1', '3']
+        default: '1'
+
+permissions:
+  contents: read
+
+jobs:
+  simulatie:
+    name: ${{ matrix.scenario }}, ${{ matrix.beleid }}, herhaling ${{ matrix.herhaling }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [S1, S2, S3, S4]
+        beleid: [baseline, A, B, B+]
+        herhaling: ${{ fromJSON(inputs.herhalingen == '3' && '[1,2,3]' || '[1]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Syft installeren
+        run: |
+          bash scripts/installeer-scanners.sh "$RUNNER_TEMP/scanners"
+          echo "$RUNNER_TEMP/scanners" >> "$GITHUB_PATH"
+      - name: Scenario naspelen
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+          BELEID: ${{ matrix.beleid }}
+          HERHALING: ${{ matrix.herhaling }}
+          SYFT_CHECK_FOR_APP_UPDATE: 'false'
+        run: node scripts/simulatie.mjs --scenario "$SCENARIO" --beleid "$BELEID" --herhaling "$HERHALING" --uitvoer "resultaat-$SCENARIO-$BELEID-$HERHALING.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resultaat-${{ matrix.scenario }}-${{ matrix.beleid }}-${{ matrix.herhaling }}
+          path: resultaat-*.json
+          if-no-files-found: error
+
+  verwerken:
+    needs: simulatie
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # de tag "nulmeting" is nodig
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: resultaat-*
+          path: ruw
+          merge-multiple: true
+      - name: LibYear per beleid
+        run: |
+          mkdir -p uitkomst
+          bash scripts/libyear-per-beleid.sh uitkomst/libyear-per-beleid.csv
+      - name: Beslisregel, grafieken en gevoeligheid
+        env:
+          VERWACHT: ${{ inputs.herhalingen == '3' && '48' || '16' }}
+        run: |
+          node scripts/verwerk.mjs ruw --libyear uitkomst/libyear-per-beleid.csv --uitvoer uitkomst --verwacht "$VERWACHT"
+          node scripts/gevoeligheid.mjs --uitvoer uitkomst/gevoeligheid.csv
+          cat uitkomst/resultaten.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: experiment-uitkomst
+          path: uitkomst/
+          if-no-files-found: error
