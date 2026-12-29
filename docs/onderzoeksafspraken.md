@@ -17,7 +17,7 @@ Ontwerp een CI/CD-pipeline die op basis van automatisch gegenereerde SBOM's kwet
 ## Definities
 - **MTTR:** publicatie van de advisory tot de veilige versie gedeployd is (`gedeployd_op` in `deploy-record.json`).
 - **LibYear:** som van (releasedatum nieuwste stabiele versie − releasedatum gebruikte versie), nooit negatief. Hoofdmaat: directe dependencies. Alle dependencies worden ook gerapporteerd.
-- **Pipelinetijd:** mediaan van de doorlooptijd over 5 runs. Maximaal 10% extra door de beveiligingsstappen.
+- **Pipelinetijd:** mediaan van de doorlooptijd over 5 runs. Hoogstens 60 seconden extra door de beveiligingsstappen (zie Marge voor H3).
 - **Tijdschaal experiment:** 1 gesimuleerde dag = 1 minuut.
 
 ## Beslisregel
