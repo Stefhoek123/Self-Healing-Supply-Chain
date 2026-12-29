@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  SYFT_CHECK_FOR_APP_UPDATE: 'false'
-  GRYPE_CHECK_FOR_APP_UPDATE: 'false'
-
 concurrency:
   group: pipeline-${{ github.ref }}
   cancel-in-progress: false
@@ -34,18 +30,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
-      - name: Scanners installeren
-        run: |
-          bash scripts/installeer-scanners.sh "$RUNNER_TEMP/scanners"
-          echo "$RUNNER_TEMP/scanners" >> "$GITHUB_PATH"
-      - name: SBOM genereren (Syft, CycloneDX)
-        run: |
-          mkdir -p rapport
-          syft scan dir:dist/app --source-name self-healing-demo --source-version "$GITHUB_SHA" -o cyclonedx-json=rapport/sbom.cdx.json
-      - name: Scannen op kwetsbaarheden (Grype)
-        run: grype sbom:rapport/sbom.cdx.json -o json --file rapport/grype.json
-      - name: Beleid toepassen
-        run: node scripts/beleid.mjs --sbom rapport/sbom.cdx.json --rapport rapport/grype.json --uitvoer rapport/beleid-rapport.json
+      - name: SBOM, scan en beleid
+        uses: ./.github/actions/scan
       # Ook bij een blokkade bewaren: dit is het bewijs voor het onderzoek.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

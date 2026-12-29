@@ -1,0 +1,38 @@
+name: SBOM, scan en beleid
+description: Maakt een SBOM van dist/app, scant die met Grype en past het beleid toe
+inputs:
+  beleid:
+    description: Op 'false' wordt alleen gescand, zonder te blokkeren
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - name: Scanners installeren
+      shell: bash
+      run: |
+        bash scripts/installeer-scanners.sh "$RUNNER_TEMP/scanners"
+        echo "$RUNNER_TEMP/scanners" >> "$GITHUB_PATH"
+        echo "dag=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      id: voorbereiding
+    # De database downloaden en uitpakken kostte per run 48 tot 61 seconden. Grype controleert zelf of er een nieuwere is.
+    - name: Grype-database uit cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/grype/db
+        key: grype-db-${{ runner.os }}-${{ steps.voorbereiding.outputs.dag }}
+    - name: SBOM genereren (Syft, CycloneDX)
+      shell: bash
+      env:
+        SYFT_CHECK_FOR_APP_UPDATE: 'false'
+      run: |
+        mkdir -p rapport
+        syft scan dir:dist/app --source-name self-healing-demo --source-version "$GITHUB_SHA" -o cyclonedx-json=rapport/sbom.cdx.json
+    - name: Scannen op kwetsbaarheden (Grype)
+      shell: bash
+      env:
+        GRYPE_CHECK_FOR_APP_UPDATE: 'false'
+      run: grype sbom:rapport/sbom.cdx.json -o json --file rapport/grype.json
+    - name: Beleid toepassen
+      if: inputs.beleid == 'true'
+      shell: bash
+      run: node scripts/beleid.mjs --sbom rapport/sbom.cdx.json --rapport rapport/grype.json --uitvoer rapport/beleid-rapport.json

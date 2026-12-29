@@ -1,0 +1,40 @@
+name: simulatie
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zero-day:
+    name: S1, beleid ${{ matrix.beleid }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        beleid: [A, B, B+]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Syft installeren
+        run: |
+          bash scripts/installeer-scanners.sh "$RUNNER_TEMP/scanners"
+          echo "$RUNNER_TEMP/scanners" >> "$GITHUB_PATH"
+      - name: Zero-day naspelen
+        env:
+          BELEID: ${{ matrix.beleid }}
+          SYFT_CHECK_FOR_APP_UPDATE: 'false'
+        run: |
+          node scripts/simulatie.mjs --beleid "$BELEID" --uitvoer resultaat.json
+          { echo "## S1, beleid $BELEID"; echo '```json'; cat resultaat.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simulatie-S1-${{ matrix.beleid }}
+          path: resultaat.json
+          if-no-files-found: error

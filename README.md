@@ -1,4 +1,4 @@
-# Self-Healing Supply Chain: demo (dag 1 en 2)
+# Self-Healing Supply Chain: demo (dag 1 tot en met 3)
 
 Een kleine bestel-API met 10 bewust verouderde npm-dependencies, een basispipeline en de scripts voor de nulmeting.
 
@@ -65,6 +65,31 @@ npm run pipelinetijd -- JOUW-NAAM/JOUW-REPO --label dag2 --aantal 5 --commit VOL
 
 De volledige sha krijg je met `git rev-parse HEAD`.
 
+## Zelfherstel (dag 3)
+
+| Beleid | Cooldown | Beveiligingsfix |
+|---|---|---|
+| A, snelheid eerst | geen | direct |
+| B, rijping eerst | 7 dagen | wacht ook 7 dagen |
+| B+ | 7 dagen | direct, de laagste veilige versie |
+
+De instellingen staan in `beveiliging/zelfherstel.json`.
+
+**Bekijken wat een beleid zou doen**, zonder iets te wijzigen:
+
+```bash
+node scripts/herstel.mjs --beleid B+ --proef
+```
+
+**Simulatie** (Actions → simulatie → Run workflow): speelt een zero-day na met een onschuldig eigen package in een lokale Verdaccio-registry, voor A, B en B+ tegelijk. Duurt ongeveer 9 minuten. Raakt deze repo niet aan.
+
+**Echt zelfherstel** (Actions → zelfherstel → Run workflow): scant, kiest versies, draait de tests, maakt een pull request, merget die en wacht op de deploy. Een update waarvan de tests falen wordt teruggedraaid.
+
+- Zet eerst Settings → Actions → General → Workflow permissions → **Allow GitHub Actions to create and approve pull requests** aan.
+- De job die nieuwe packages test heeft geen schrijfrechten. De job die merget draait alleen code uit main en keurt alles af wat meer wijzigt dan versienummers.
+- Automatisch elke dag: maak de repository-variabele `ZELFHERSTEL_BELEID` aan met waarde `A`, `B` of `B+`. Laat die leeg zolang je nog meet.
+- Alleen directe dependencies worden bijgewerkt. Een lek in een indirecte dependency zonder update van de directe blijft handwerk.
+
 ## Inhoud
 
 | Pad | Wat |
@@ -75,6 +100,8 @@ De volledige sha krijg je met `git rev-parse HEAD`.
 | `scripts/libyear.mjs`, `scripts/pipelinetijd.mjs` | metingen naar CSV |
 | `scripts/installeer-scanners.sh` | Syft en Grype op vaste versie, met checksumcontrole |
 | `scripts/beleid.mjs`, `beveiliging/` | beleidsbesluit, beleid en waivers |
+| `scripts/herstel.mjs`, `scripts/lib/` | zelfherstel en de versiekeuze per beleid |
+| `scripts/simulatie.mjs`, `simulatie/` | zero-day-simulatie |
 | `docs/onderzoeksafspraken.md` | hoofdvraag, stelling, definities en beslisregel |
 
 `.npmrc` zet install-scripts van packages uit (`ignore-scripts`), een veelgebruikte route voor kwaadaardige packages.

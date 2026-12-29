@@ -1,9 +1,11 @@
 // Beslist op basis van het Grype-rapport of een build door mag.
 // Gebruik: node scripts/beleid.mjs --sbom sbom.cdx.json --rapport grype.json [--uitvoer beleid-rapport.json]
+// Eigen advisories (OSV) uit beveiliging/advisories tellen mee. --alleen-eigen: zonder Grype-rapport, voor de simulatie.
 //
 // Exitcode 0 = door, 1 = geblokkeerd door het beleid, 2 = controle zelf mislukt (dan ook geen deploy).
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { isGeraakt, leesOsvMap } from './lib/advisories.mjs';
 
 const ACTIES = ['blokkeren', 'signaleren', 'loggen'];
 const DAG = 24 * 60 * 60 * 1000;
@@ -14,19 +16,23 @@ function main() {
     rapport: { type: 'string' },
     beleid: { type: 'string', default: 'beveiliging/beleid.json' },
     waivers: { type: 'string', default: 'beveiliging/waivers.json' },
+    advisories: { type: 'string', default: 'beveiliging/advisories' },
+    'alleen-eigen': { type: 'boolean', default: false },
     uitvoer: { type: 'string' },
     nu: { type: 'string', default: new Date().toISOString() },
   } });
-  if (!opt.sbom || !opt.rapport) throw new Error('--sbom en --rapport zijn verplicht');
+  if (!opt.sbom || (!opt.rapport && !opt['alleen-eigen'])) throw new Error('--sbom en --rapport zijn verplicht');
   const nu = Date.parse(opt.nu);
   if (Number.isNaN(nu)) throw new Error('ongeldige waarde voor --nu');
   const lees = (pad) => JSON.parse(readFileSync(pad, 'utf8'));
 
   // Een lege SBOM of een kapot rapport mag nooit als "geen kwetsbaarheden" tellen.
   const sbom = lees(opt.sbom);
-  const aantal = (sbom.components ?? []).filter((c) => c.type === 'library').length;
+  const packages = (sbom.components ?? []).filter((c) => c.type === 'library')
+    .map((c) => ({ name: c.group ? `${c.group}/${c.name}` : c.name, version: c.version }));
+  const aantal = packages.length;
   if (sbom.bomFormat !== 'CycloneDX' || aantal === 0) throw new Error('SBOM is geen CycloneDX of bevat geen packages');
-  const rapport = lees(opt.rapport);
+  const rapport = opt['alleen-eigen'] ? { matches: [] } : lees(opt.rapport);
   if (!Array.isArray(rapport.matches)) throw new Error('Grype-rapport heeft geen lijst "matches"');
 
   const beleid = lees(opt.beleid);
@@ -43,8 +49,13 @@ function main() {
     }
   }
 
+  const eigen = leesOsvMap(opt.advisories).flatMap((adv) => packages.filter((p) => isGeraakt(adv, p.name, p.version)).map((p) => ({
+    vulnerability: { id: adv.id, severity: adv.ernst, fix: { versions: adv.bereiken.map((b) => b.opgelost).filter(Boolean) } },
+    artifact: p,
+  })));
+
   const uniek = new Map();
-  for (const { vulnerability: v, artifact: a } of rapport.matches) {
+  for (const { vulnerability: v, artifact: a } of [...rapport.matches, ...eigen]) {
     const ernst = (v.severity || 'unknown').toLowerCase();
     let actie = beleid.acties[ernst] ?? 'blokkeren'; // onbekende ernst: veilige kant
     const waiver = waivers.find((w) => w.id === v.id && w.package === a.name);

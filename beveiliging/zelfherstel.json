@@ -1,0 +1,5 @@
+{
+  "A": { "naam": "snelheid eerst", "cooldownDagen": 0, "securityBypass": false },
+  "B": { "naam": "rijping eerst", "cooldownDagen": 7, "securityBypass": false },
+  "B+": { "naam": "rijping eerst, beveiligingsfix direct", "cooldownDagen": 7, "securityBypass": true }
+}

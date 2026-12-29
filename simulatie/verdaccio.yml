@@ -1,0 +1,10 @@
+# Lokale registry, alleen voor de simulatie. Kent uitsluitend @acme-demo en haalt niets van buiten.
+storage: ./storage
+auth:
+  htpasswd:
+    file: ./htpasswd
+packages:
+  '@acme-demo/*':
+    access: $all
+    publish: $all
+log: { type: stdout, format: pretty, level: warn }

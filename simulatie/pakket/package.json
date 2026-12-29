@@ -1,0 +1,7 @@
+{
+  "name": "@acme-demo/utils",
+  "version": "0.0.0",
+  "description": "Onschuldig testpackage voor de simulatie. Versies worden door scripts/simulatie.mjs gemaakt.",
+  "main": "index.js",
+  "license": "MIT"
+}
